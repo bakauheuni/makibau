@@ -18,16 +18,16 @@ function head(){const c=cr;$('#rn').textContent=c.title||'';$('#rav').innerHTML=
  $('#rs').textContent=s;$('#rs').style.display=s?'':'none';$('#rcall').style.display=c.type==='group'?'none':''}
 let roomLoadSeq=0;async function openRoom(id,push=true){const c=CH.find(x=>x.conversation_id===id);if(!c)return;const seq=++roomLoadSeq;cr=c;ML=[];more=true;rep=edt=null;lastId=null;nBelow=0;bar();head();$('#rinput').value='';sv();$('#emo').classList.remove('on');
  $('#rmsgs').innerHTML='<div class="ld">Memuat…</div>';document.body.classList.add('inroom');
- try{const r=await rest(`messages?conversation_id=eq.${id}&select=${encodeURIComponent(SEL)}&order=created_at.desc&limit=40`);ML=r.reverse().map(norm);more=r.length>=40}catch(e){toast('Gagal memuat: '+e.message)}
+ try{const r=await rest(`messages?conversation_id=eq.${id}&select=${encodeURIComponent(SEL)}&order=created_at.desc&limit=40`);if(seq!==roomLoadSeq)return;mergeMsgs(r.map(norm));more=r.length>=40}catch(e){toast('Gagal memuat: '+e.message)}
  rd(1);markRead()}
 function closeRoom(){if(typeof call!=='undefined'&&call)return toast('Selesaikan panggilan terlebih dahulu');location.href='chat.html'}
 let mrt;function markRead(){if(!cr||document.hidden)return;clearTimeout(mrt);mrt=setTimeout(async()=>{if(!cr)return;try{await rpc('rpc_mark_read',{p_conv:cr.conversation_id});sched()}catch{}},300)}
-async function older(){if(!cr||!more||!ML.length)return;const R=$('#rmsgs'),h=R.scrollHeight,first=ML.find(m=>!m.pend);if(!first)return;more=false;
- try{const r=await rest(`messages?conversation_id=eq.${cr.conversation_id}&created_at=lt.${encodeURIComponent(first.created_at)}&select=${encodeURIComponent(SEL)}&order=created_at.desc&limit=40`);ML=r.reverse().map(norm).concat(ML);more=r.length>=40;rd();R.scrollTop=R.scrollHeight-h}catch{more=true}}
+async function older(){if(!cr||!more||!ML.length)return;const R=$('#rmsgs'),first=ML.find(m=>!m.pend);if(!first)return;more=false;
+ try{const r=await rest(`messages?conversation_id=eq.${cr.conversation_id}&created_at=lt.${encodeURIComponent(first.created_at)}&select=${encodeURIComponent(SEL)}&order=created_at.desc&limit=40`);const h=R.scrollHeight,t=R.scrollTop;mergeMsgs(r.map(norm));more=r.length>=40;rd();R.scrollTop=t+R.scrollHeight-h}catch{more=true}}
 const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:#027eb5">$1</a>');
 function quoteH(m){const q=ML.find(x=>x.id===m.reply_to);return `<div class="qt" data-q="${m.reply_to}"><b>${q?(q.sender_id===me()?'Anda':esc(q.sender?.display_name||cr.title)):'Pesan'}</b><span>${q?esc(q.deleted_at?'Pesan dihapus':q.body||(q.kind==='image'?'📷 Foto':'📄 Dokumen')):'…'}</span></div>`}
-function timeH(m,ov){const mine=m.sender_id===me(),del=!!m.deleted_at;return `<span class="mt${ov?' ov':''}">${m.edited_at&&!del?'<i class="ed">diedit</i>':''}${hm(new Date(m.created_at))}${mine&&!del?tk(stat(m)):''}</span>`}
-function imgSize(p){const w=+p.w,h=+p.h;if(!w||!h)return[260,260];const k=Math.min(260/w,342/h);return[Math.max(96,Math.round(w*k)),Math.max(96,Math.round(h*k))]}
+function timeH(m,ov){const mine=m.sender_id===me(),del=!!m.deleted_at;return `<span class="mt${ov?' onimg':''}">${m.edited_at&&!del?'<i class="ed">diedit</i>':''}${hm(new Date(m.created_at))}${mine&&!del?tk(stat(m)):''}</span>`}
+function imgSize(p){const w=+p.w,h=+p.h;if(!w||!h){const d=Math.round(Math.min(innerWidth||390,390)*2/3);return[d,d]}const s=Math.min(innerWidth||390,390)/390,k=Math.min(260*s/w,342*s/h);return[Math.max(96,Math.round(w*k)),Math.max(96,Math.round(h*k))]}
 function mh(m,i){const mine=m.sender_id===me(),k=mine?'out':'in',prev=ML[i-1];let h='';
  const newDay=!prev||dl(prev.created_at)!==dl(m.created_at);
  if(newDay)h+=`<div class="dchip">${dl(m.created_at)}</div>`;
@@ -49,28 +49,37 @@ function mh(m,i){const mine=m.sender_id===me(),k=mine?'out':'in',prev=ML[i-1];le
  return h+`<div class="bub ${k}${tail?' tl':''}${img?` media ${cap?'cap':'nocap'}${hq?' hq':''}`:''}${m.fail?' fail':''}${rx?' hr':''}" data-id="${m.id}"${img?` style="width:${W+(hq?6:0)}px"`:''}>${b}${rx?`<span class="rx">${rx}</span>`:''}${canFw?`<button class="fwb" data-fw="${m.id}" aria-label="Teruskan">${ic('fwdq',20)}</button>`:''}</div>`}
 let nBelow=0,lastId=null;
 function sdnUpd(){const R=$('#rmsgs'),far=R.scrollHeight-R.scrollTop-R.clientHeight>160;if(!far)nBelow=0;$('#sdn').classList.toggle('on',far);const n=$('#sdn-n');n.textContent=nBelow>99?'99+':nBelow;n.classList.toggle('on',far&&nBelow>0)}
+/* Elemen yang isinya sama dipakai ulang, jadi foto tidak berkedip dan gestur tidak terputus. */
+function paint(R,html){const t=document.createElement('template');t.innerHTML=html;const key=n=>n.dataset.id||n.className+n.textContent,old=new Map([...R.children].map(n=>[key(n),n]));let i=0;
+ for(const n of [...t.content.children]){const k=key(n),h=n.outerHTML,o=old.get(k),use=o&&o._h===h?o:n;old.delete(k);use._h=h;if(R.children[i]!==use)R.insertBefore(use,R.children[i]||null);i++}
+ while(R.children.length>i)R.lastElementChild.remove()}
 function rd(end){if(!cr)return;const R=$('#rmsgs'),t=R.scrollTop,nb=R.scrollHeight-t-R.clientHeight<120;
  const last=ML[ML.length-1];if(last&&last.id!==lastId){if(lastId&&!nb&&!end&&last.sender_id!==me()&&!last.pend)nBelow++;lastId=last.id}
- R.innerHTML=ML.map(mh).join('')||'<div class="rnote tmr">Belum ada pesan. Sapa dulu 👋</div>';
+ paint(R,ML.map(mh).join('')||'<div class="rnote tmr">Belum ada pesan. Sapa dulu 👋</div>');
  R.scrollTop=end||nb?R.scrollHeight:t;sdnUpd();$$('#rmsgs img[data-p]').forEach(i=>surl('chat-media',i.dataset.p).then(u=>{i.src=u}).catch(()=>{}))}
 /* ---------- kirim pesan ---------- */
 async function send(o){if(!cr)return;const m=norm({id:uid(),conversation_id:cr.conversation_id,sender_id:me(),kind:'text',created_at:new Date().toISOString(),reply_to:rep?rep.id:null,pend:1,payload:{},...o});m.client_id=m.id;
  rep=null;bar();ML.push(m);rd(1);await post(m)}
-async function post(m){m.fail=0;try{await rest('messages',{m:'POST',b:{id:m.id,client_id:m.client_id,conversation_id:m.conversation_id,sender_id:m.sender_id,kind:m.kind,body:m.body||null,payload:m.payload||{},reply_to:m.reply_to||null},h:{Prefer:'return=minimal'}});m.pend=0}catch(e){m.fail=1;if(navigator.onLine)toast('Gagal mengirim: '+e.message)}rd();sched()}
+/* Kirim berurutan. Lampiran diunggah dulu; "sudah ada" berarti percobaan sebelumnya berhasil. */
+let outbox=Promise.resolve();
+function post(m){if(m.busy)return outbox;m.busy=1;m.fail=0;rd();
+ return outbox=outbox.then(()=>Promise.race([deliver(m),new Promise(ok=>setTimeout(ok,15000))]))}
+async function deliver(m){try{
+  if(m._blob){try{await up('chat-media',m.payload.path,m._blob,m.payload.mime)}catch(e){if(!/exists|duplicate/i.test(e.message))throw e}delete m._blob}
+  try{await rest('messages',{m:'POST',b:{id:m.id,client_id:m.client_id,conversation_id:m.conversation_id,sender_id:m.sender_id,kind:m.kind,body:m.body||null,payload:m.payload||{},reply_to:m.reply_to||null},h:{Prefer:'return=minimal'}})}catch(e){if(!/duplicate key/i.test(e.message))throw e}
+  m.pend=0}catch(e){m.fail=1;if(navigator.onLine)toast('Gagal mengirim: '+e.message)}m.busy=0;rd();sched()}
 const sv=()=>{const h=!!$('#rinput').value.trim();$('#rin').classList.toggle('has',h);$('#r-send').innerHTML=ic(h?'send':'mic',24);$('#r-send').setAttribute('aria-label',h?'Kirim':'Pesan suara')};
 async function sendTxt(){const i=$('#rinput'),v=i.value.trim();if(!v)return toast('Pesan suara belum tersedia');
- if(edt){const m=edt;edt=null;bar();i.value='';sv();try{await rpc('rpc_edit_message',{p_id:m.id,p_body:v});m.body=v;m.edited_at=new Date().toISOString();rd()}catch(e){toast(e.message)}return}
+ if(edt){const m=edt;edt=null;bar();i.value='';sv();try{await rpc('rpc_edit_message',{p_id:m.id,p_body:v});const x=ML.find(x=>x.id===m.id);if(x){x.body=v;x.edited_at=new Date().toISOString();rd()}}catch(e){edt=m;bar();i.value=v;sv();toast(e.message)}return}
  i.value='';sv();send({body:v});i.focus()}
 function bar(){const b=$('#rrep'),x=rep||edt;b.classList.toggle('on',!!x);if(x)b.innerHTML=`<div class="qt"><b>${edt?'Edit pesan':rep.sender_id===me()?'Anda':esc(rep.sender?.display_name||cr.title)}</b><span>${esc(x.body||(x.kind==='image'?'📷 Foto':'📄 Dokumen'))}</span></div><button class="ib" data-a="barx">${ic('close',20)}</button>`}
 
 
 async function sendImg(f,o){if(!f||!cr)return;o=o||{};if(!o.file)return camPreview(f);   /* dari galeri/kamera bawaan: selalu lewat preview dulu */
  try{const {b,w,h}=await shrink(f,o.hd?2560:1280,o.hd?.92:.82,o.rot||0),path=`${cr.conversation_id}/${uid()}.jpg`,pl={path,w,h,mime:'image/jpeg'};if(o.hd)pl.hd=1;if(o.once)pl.once=1;
-  const m=norm({id:uid(),conversation_id:cr.conversation_id,sender_id:me(),kind:'image',body:o.caption||null,created_at:new Date().toISOString(),reply_to:rep?rep.id:null,pend:1,payload:pl,_local:URL.createObjectURL(b)});m.client_id=m.id;rep=null;bar();ML.push(m);rd(1);
-  try{await up('chat-media',path,b,'image/jpeg')}catch(e){m.fail=1;rd();return toast('Unggah gagal: '+e.message)}await post(m)}catch(e){toast(e.message)}}
+  const m=norm({id:uid(),conversation_id:cr.conversation_id,sender_id:me(),kind:'image',body:o.caption||null,created_at:new Date().toISOString(),reply_to:rep?rep.id:null,pend:1,payload:pl,_local:URL.createObjectURL(b),_blob:b});m.client_id=m.id;rep=null;bar();ML.push(m);rd(1);await post(m)}catch(e){toast(e.message)}}
 async function sendDoc(f){if(!f||!cr)return;if(f.size>50*1048576)return toast('Maksimal 50 MB');const path=`${cr.conversation_id}/${uid()}-${f.name.replace(/[^\w.\-]/g,'_')}`;
- const m=norm({id:uid(),conversation_id:cr.conversation_id,sender_id:me(),kind:'file',created_at:new Date().toISOString(),pend:1,payload:{path,name:f.name,size:f.size,mime:f.type}});m.client_id=m.id;ML.push(m);rd(1);
- try{await up('chat-media',path,f,f.type)}catch(e){m.fail=1;rd();return toast('Unggah gagal: '+e.message)}await post(m)}
+ const m=norm({id:uid(),conversation_id:cr.conversation_id,sender_id:me(),kind:'file',created_at:new Date().toISOString(),pend:1,payload:{path,name:f.name,size:f.size,mime:f.type},_blob:f});m.client_id=m.id;ML.push(m);rd(1);await post(m)}
 /* ---------- foto sekali lihat (penanda "sudah dibuka" disimpan di perangkat ini) ---------- */
 const onceIc=()=>'<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="12" y="16.4" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">1</text></svg>';
 const onceSet=()=>{try{return new Set(JSON.parse(localStorage.getItem('wa_once_seen')||'[]'))}catch{return new Set()}};
@@ -90,7 +99,7 @@ async function doAct(k){const m=SM;closeSheet();if(!m)return;try{
  else if(k==='copy'){try{await navigator.clipboard.writeText(m.body)}catch{}toast('Pesan disalin')}
  else if(k==='edit'){edt=m;rep=null;bar();$('#rinput').value=m.body;sv();$('#rinput').focus()}
  else if(k==='fwd')fwdPick(m.id)
- else if(k==='delme'){await rpc('rpc_delete_message',{p_id:m.id,p_for_everyone:false});ML=ML.filter(x=>x!==m);rd();sched()}
+ else if(k==='delme'){await rpc('rpc_delete_message',{p_id:m.id,p_for_everyone:false});ML=ML.filter(x=>x.id!==m.id);rd();sched()}
  else if(k==='delall')ask('Hapus pesan untuk semua orang?',async()=>{try{await rpc('rpc_delete_message',{p_id:m.id,p_for_everyone:true});await refetch(m.id);sched()}catch(e){toast(e.message)}},'Hapus')
  else if(k.startsWith('rx:')){await rpc('rpc_toggle_reaction',{p_message:m.id,p_emoji:k.slice(3)});refetch(m.id)}}catch(e){toast(e.message)}}
 let FW=null;

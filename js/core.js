@@ -48,6 +48,9 @@ function input(t,val,ok){sheet(`<h3 class="sht">${t}</h3><input class="fld" id="
 let CH=[],cr=null,ML=[],more=true,rep=null,edt=null,filter='Semua',showArc=false,tab=window.PAGE||'chat',ME=null,booted=0,SM=null;
 const SEL='*,sender:profiles!messages_sender_id_fkey(display_name,username),message_receipts(user_id,delivered_at,read_at),message_reactions(user_id,emoji)';
 const norm=m=>(m.rc=m.message_receipts||[],m.rx=m.message_reactions||[],m);
+/* Satu pintu untuk memasukkan pesan: tanpa duplikat, urut waktu, yang masih tertunda di bawah. */
+function mergeMsgs(list){const map=new Map(ML.map(m=>[m.id,m]));for(const m of list){const o=map.get(m.id);if(o&&o._local)m._local=o._local;map.set(m.id,m)}
+ ML=[...map.values()].sort((a,b)=>(!!a.pend-!!b.pend)||(new Date(a.created_at)-new Date(b.created_at)))}
 function stat(m){if(m.pend)return m.fail?'x':'c';const r=m.rc;if(!r.length)return 's';return r.every(x=>x.read_at)?'r':r.every(x=>x.delivered_at)?'d':'s'}
 const SU={};
 async function surl(b,p){const k=b+'/'+p;if(SU[k])return SU[k];const j=await api(`/storage/v1/object/sign/${b}/${p}`,{m:'POST',b:{expiresIn:3600}});return SU[k]=U+'/storage/v1'+j.signedURL}
@@ -76,11 +79,10 @@ function onChange(d){const t=d.table,r=d.record||{},o=d.old_record||{};if(d.type
  else if(cr&&(t==='message_receipts'||t==='message_reactions')){const id=r.message_id||o.message_id;if(id&&ML.some(m=>m.id===id))refetch(id)}
  else if(t==='calls')callChange(r,d.type)
  else sched()}
-async function refetch(id){try{const a=await rest(`messages?id=eq.${id}&select=${encodeURIComponent(SEL)}`);if(!a[0])return;const m=norm(a[0]),i=ML.findIndex(x=>x.id===id);const old=i>=0?ML[i]:null;if(old&&old._local)m._local=old._local;
- if(i>=0)ML[i]=m;else if(cr&&m.conversation_id===cr.conversation_id){ML.push(m);ML.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))}rd()}catch{}}
+async function refetch(id){try{const a=await rest(`messages?id=eq.${id}&select=${encodeURIComponent(SEL)}`);if(!a[0])return;const m=norm(a[0]);if(!cr||m.conversation_id!==cr.conversation_id)return;mergeMsgs([m]);rd()}catch{}}
 async function syncAll(){if(!S)return;rpc('rpc_touch_presence',{p_online:!document.hidden}).catch(()=>{});rpc('rpc_mark_delivered').catch(()=>{});await loadChats();
  try{const since=new Date(Date.now()-40000).toISOString();const a=await rest('calls?status=eq.ringing&started_at=gte.'+encodeURIComponent(since)+'&order=started_at.desc&limit=1');if(a&&a[0]&&a[0].caller_id!==me()&&!call)callChange(a[0],'INSERT')}catch{}
- if(cr){try{const r=(await rest(`messages?conversation_id=eq.${cr.conversation_id}&select=${encodeURIComponent(SEL)}&order=created_at.desc&limit=40`)).reverse().map(norm);const keep=ML.filter(m=>m.pend),fid=r[0]&&r[0].created_at;ML=ML.filter(m=>!m.pend&&fid&&m.created_at<fid).concat(r,keep);rd();markRead()}catch{}}
+ if(cr){try{const r=(await rest(`messages?conversation_id=eq.${cr.conversation_id}&select=${encodeURIComponent(SEL)}&order=created_at.desc&limit=40`)).reverse().map(norm);const fid=r[0]&&new Date(r[0].created_at);ML=ML.filter(m=>m.pend||(fid&&new Date(m.created_at)<fid));mergeMsgs(r);rd();markRead()}catch{}}
  ML.filter(m=>m.fail).forEach(m=>post(m))}
 function shrink(f,max=1280,q=.82,rot=0){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas'),w0=Math.round(im.width*s),h0=Math.round(im.height*s),sw=rot%180;c.width=sw?h0:w0;c.height=sw?w0:h0;const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(rot*Math.PI/180);x.drawImage(im,-w0/2,-h0/2,w0,h0);c.toBlob(b=>{URL.revokeObjectURL(u);b?ok({b,w:c.width,h:c.height}):no(new Error('Gagal memproses gambar'))},'image/jpeg',q)};im.onerror=()=>no(new Error('Berkas bukan gambar'));im.src=u})}
 async function up(bucket,path,blob,type){await api(`/storage/v1/object/${bucket}/${path}`,{m:'POST',b:blob,raw:1,h:{'Content-Type':type||'application/octet-stream','x-upsert':'false'}})}
