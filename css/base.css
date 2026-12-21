@@ -18,6 +18,9 @@ svg{display:block;flex:none}
 .menu{position:absolute;right:3px;top:49px;width:184px;background:#fff;border-radius:12px;box-shadow:0 2px 14px rgba(0,0,0,.22);padding:12px 0;z-index:30}
 .menu button{display:block;width:100%;text-align:left;height:45px;padding:0 19px;font-size:15px}
 .menu button:active{background:#f3f3f3}
+.menu.wa{padding:11px 0;box-shadow:0 1px 8px rgba(0,0,0,.22)}
+.menu.fx.wa{top:49px;right:calc(max(0px,(100vw - 480px)/2) + 3px)}
+.menu.wa button{padding:0 15px;color:#111b21}
 /* chat */
 .search{margin:2px 11px 0;height:45px;border-radius:23px;background:var(--soft);display:flex;align-items:center;padding:0 11px;gap:7px;color:#54656f}
 .search input{border:0;outline:0;background:transparent;width:100%;font-size:15px;color:var(--ink)}
@@ -310,7 +313,7 @@ button{-webkit-appearance:none;appearance:none;touch-action:manipulation}
 .app{min-height:100vh;min-height:100dvh}
 .hdr{height:calc(54px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
 #splash{position:fixed;inset:0;background:#fff;z-index:200;display:none;place-items:center;transition:opacity .3s}
-html.sa #splash{display:grid}#splash.hide{opacity:0;pointer-events:none}#splash img{width:96px;height:96px}
+#splash{display:grid}#splash.hide{opacity:0;pointer-events:none}#splash img{width:96px;height:96px}
 
 
 /* Mobile-native viewport: daftar chat memiliki area scroll sendiri, header/filter tetap stabil. */
@@ -326,3 +329,7 @@ html.sa #splash{display:grid}#splash.hide{opacity:0;pointer-events:none}#splash 
 .toast-mark svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .toast-copy{min-width:0;overflow-wrap:anywhere}
 @media(max-height:520px){#p-chat.active{height:calc(100dvh - 62px - env(safe-area-inset-bottom,0px))}.nav{height:calc(62px + env(safe-area-inset-bottom));}.nav a{padding-top:6px}}
+
+#splash .splash-brand{position:absolute;left:0;right:0;bottom:8%;display:flex;flex-direction:column;align-items:center;gap:6px}
+#splash .splash-brand>span{font-size:13px;color:#8696a0}
+#splash .splash-meta{display:flex;align-items:center;gap:6px;font-size:21px;font-weight:700;color:#25D366}

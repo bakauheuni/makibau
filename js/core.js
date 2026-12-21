@@ -97,6 +97,7 @@ async function logout(){try{await rpc('rpc_touch_presence',{p_online:false})}cat
  try{await api('/auth/v1/logout',{m:'POST'})}catch{}save(null);location.reload()}
 function popMenu(items){closeMenu();const el=document.createElement('div');el.className='menu fx';el.innerHTML=items.map((x,i)=>`<button data-px="${i}">${x[0]}</button>`).join('');document.body.append(el);el._i=items}
 const closeMenu=()=>$$('.menu').forEach(m=>m.remove());
+const readAll=async()=>{for(const c of CH.filter(x=>x.unread_count>0))await rpc('rpc_mark_read',{p_conv:c.conversation_id}).catch(()=>{});loadChats()};
 const LOG=[],PING={};let AUTO=false,lastLat='-';
 function lg(t){if(!CFG.admin)return;LOG.unshift(hm(new Date())+':'+pad(new Date().getSeconds())+'  '+t);LOG.length=Math.min(LOG.length,60);if(tab==='lab')renderLab()}
 function labIn(r){const t=PING[r.id];if(t){lastLat=Math.round(performance.now()-t)+' ms';lg('latensi kirim→realtime: '+lastLat);delete PING[r.id]}
@@ -191,7 +192,7 @@ async function loadMe(){try{ME=(await rest('profiles?id=eq.'+me()+'&select=*'))[
 const ACT={
  soon:()=>toast('Fitur ini belum tersedia di aplikasi'),
  topsearch:()=>toast('Pencarian untuk halaman ini belum tersedia'),
- menu:()=>$('.menu')?closeMenu():popMenu([['Baca semua',async()=>{for(const c of CH.filter(x=>x.unread_count>0))await rpc('rpc_mark_read',{p_conv:c.conversation_id}).catch(()=>{});loadChats()}],['Aktifkan notifikasi',()=>enablePush()],...(IP?[['Pasang aplikasi',()=>{IP.prompt();IP=null}]]:[]),['Keluar',()=>ask('Keluar dari akun ini?',logout,'Keluar')]]),
+ menu:()=>$('.menu')?closeMenu():popMenu([['Baca semua',readAll],['Aktifkan notifikasi',()=>enablePush()],...(IP?[['Pasang aplikasi',()=>{IP.prompt();IP=null}]]:[]),['Keluar',()=>ask('Keluar dari akun ini?',logout,'Keluar')]]),
  push:()=>enablePush(),
  logout:()=>ask('Keluar dari akun ini?',logout,'Keluar'),
  help:()=>window.open('https://faq.whatsapp.com/','_blank','noopener')

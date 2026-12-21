@@ -26,7 +26,10 @@ async function mkGroup(){const t=$('#g-t').value.trim();if(!t)return toast('Isi 
 Object.assign(ACT,{
  newchat:()=>newChat(0),grp:()=>newChat(1),
  arc:()=>{showArc=true;renderChats()},arcback:()=>{showArc=false;renderChats()},
- topsearch:()=>$('#q').focus()
+ topsearch:()=>$('#q').focus(),
+ menu:()=>{if($('.menu'))return closeMenu();
+  popMenu([['Grup baru',()=>newChat(1)],['Siaran baru',ACT.soon],['Perangkat tertaut',ACT.soon],['Berbintang',ACT.soon],['Baca semua',readAll],['Acara',ACT.soon]]);
+  $('.menu').classList.add('wa')}
 });
 document.addEventListener('click',e=>{const g=x=>e.target.closest(x);let el;
  if(el=g('#sheet [data-u]'))return pickU(el.dataset.u,el.dataset.n,el);
