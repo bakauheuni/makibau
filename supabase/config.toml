@@ -1,0 +1,6 @@
+# Edge Function dipanggil sebelum login (kunci publishable bukan JWT). Validasi nomor + rate limit dilakukan di dalam function.
+[functions.request-login-otp]
+verify_jwt = false
+
+[functions.login-with-code]
+verify_jwt = false

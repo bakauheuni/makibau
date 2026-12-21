@@ -1,0 +1,46 @@
+/* Kamera & preview foto (mengikuti alur WhatsApp Android) */
+.cam{position:fixed;inset:0;z-index:84;background:#000;color:#fff;display:none;overflow:hidden}
+.cam.on{display:block}
+.cam-live,.cam-prev{position:absolute;inset:0}
+.cam-prev{display:none;background:#000}
+.cam.prev .cam-prev{display:block}.cam.prev .cam-live{display:none}
+#cam-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
+#cam-v.mir{transform:scaleX(-1)}
+.cam-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 0;z-index:2}
+.cbt{width:48px;height:48px;border-radius:50%;background:rgba(32,32,32,.6);color:#fff;display:grid;place-items:center;flex:none}
+/* kelompok ikon kanan pada pratinjau (unduh/HD/putar/stiker/Aa/gambar): boleh digulir mendatar
+   sendiri kalau layar sempit, supaya tombol tidak pernah tumpang tindih/terpotong di luar layar */
+.cbt-row{display:flex;align-items:center;gap:10px;overflow-x:auto;scrollbar-width:none;max-width:100%;padding-right:2px}
+.cbt-row::-webkit-scrollbar{display:none}
+.cbt-gap{width:10px;flex:none}
+@media (max-width:380px){.cam-prev .cam-top .cbt{width:40px;height:40px}}
+
+.cbt.on,#pv-hd.on{background:#fff;color:#111}
+.cam-bot{position:absolute;left:0;right:0;bottom:0;padding:24px 20px calc(env(safe-area-inset-bottom,0px) + 12px);background:linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,0));z-index:2}
+.cam-row{display:flex;align-items:center;justify-content:space-between;max-width:420px;margin:0 auto}
+.shut{width:76px;height:76px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;background:transparent}
+.shut i{width:58px;height:58px;border-radius:50%;background:#fff;transition:transform .1s}
+.shut:active i{transform:scale(.86)}
+.cam-mode{display:flex;justify-content:center;margin-top:16px;font-size:15px}
+.cam-mode span{padding:7px 16px;border-radius:18px;background:rgba(255,255,255,.18);font-weight:500}
+/* preview */
+.pv-stage{position:absolute;inset:0;background:#000;overflow:hidden}
+.pv-stage img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .2s;user-select:none;-webkit-user-drag:none}
+.pv-bot{position:absolute;left:0;right:0;bottom:0;z-index:2;background:linear-gradient(to top,rgba(0,0,0,.7),rgba(0,0,0,0))}
+.pv-cap{margin:0 12px;height:52px;border-radius:26px;background:rgba(32,40,45,.92);display:flex;align-items:center;padding:0 8px 0 18px;gap:8px}
+.pv-cap input{flex:1;min-width:0;height:100%;background:transparent;border:0;outline:0;color:#fff;font-size:17px;caret-color:var(--g)}
+.pv-cap input::placeholder{color:#c9d1d5}
+.once{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.once.on{background:#fff;color:#111}.once.on circle{stroke-dasharray:none}
+.pv-send{display:flex;align-items:center;justify-content:space-between;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:#0b141a;margin-top:10px}
+.pv-to{background:rgba(255,255,255,.12);border-radius:18px;padding:9px 16px;font-size:15px;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-send .mic{width:54px;height:54px}
+body.camopen{overflow:hidden}
+/* bubble foto sekali lihat */
+.once-b{display:flex;align-items:center;gap:8px;padding:2px 2px 0;font-size:16px;color:var(--g)}
+.once-b span{color:var(--tx)}
+.once-v{position:fixed;inset:0;z-index:95;background:#000;display:grid;place-items:center}
+.once-v img{max-width:100%;max-height:100%;object-fit:contain}
+.once-v .cbt{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px}
+.once-v .ocap{position:absolute;left:0;right:0;bottom:0;padding:14px 18px calc(env(safe-area-inset-bottom,0px) + 18px);background:rgba(0,0,0,.6);font-size:16px;text-align:center}
+.demo-pill{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);z-index:20;background:#ffb300;color:#3b2a00;font-size:10px;font-weight:700;letter-spacing:.08em;padding:2px 8px;border-radius:0 0 8px 8px;pointer-events:none}
