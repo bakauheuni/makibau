@@ -54,9 +54,9 @@
 .bub.media.hq .mw{border-radius:13px}
 .bub.media.hq .cp{padding:4px 9px 5px}
 .bub.media.hq .qt{margin:0 0 3px}
-.bub.media .mw .mt.ov{position:absolute;right:8px;bottom:6px;float:none;margin:0;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.35);z-index:1;line-height:14px}
-.bub.media .mw .mt.ov .tk{color:#fff}
-.bub.media .mw .mt.ov .tk.r{color:var(--tick)}
+.bub.media .mw .mt.tov{position:absolute;right:8px;bottom:6px;float:none;margin:0;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.35);z-index:1;line-height:14px}
+.bub.media .mw .mt.tov .tk{color:#fff}
+.bub.media .mw .mt.tov .tk.r{color:var(--tick)}
 .bub.media.nocap .mw::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(to top,rgba(0,0,0,.42),rgba(0,0,0,0))}
 .bub.media .fl{display:block;padding:10px 12px 0;color:var(--tx);text-decoration:none}
 /* tombol teruskan di samping media */

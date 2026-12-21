@@ -26,7 +26,7 @@ async function older(){if(!cr||!more||!ML.length)return;const R=$('#rmsgs'),h=R.
  try{const r=await rest(`messages?conversation_id=eq.${cr.conversation_id}&created_at=lt.${encodeURIComponent(first.created_at)}&select=${encodeURIComponent(SEL)}&order=created_at.desc&limit=40`);ML=r.reverse().map(norm).concat(ML);more=r.length>=40;rd();R.scrollTop=R.scrollHeight-h}catch{more=true}}
 const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:#027eb5">$1</a>');
 function quoteH(m){const q=ML.find(x=>x.id===m.reply_to);return `<div class="qt" data-q="${m.reply_to}"><b>${q?(q.sender_id===me()?'Anda':esc(q.sender?.display_name||cr.title)):'Pesan'}</b><span>${q?esc(q.deleted_at?'Pesan dihapus':q.body||(q.kind==='image'?'📷 Foto':'📄 Dokumen')):'…'}</span></div>`}
-function timeH(m,ov){const mine=m.sender_id===me(),del=!!m.deleted_at;return `<span class="mt${ov?' ov':''}">${m.edited_at&&!del?'<i class="ed">diedit</i>':''}${hm(new Date(m.created_at))}${mine&&!del?tk(stat(m)):''}</span>`}
+function timeH(m,ov){const mine=m.sender_id===me(),del=!!m.deleted_at;return `<span class="mt${ov?' tov':''}">${m.edited_at&&!del?'<i class="ed">diedit</i>':''}${hm(new Date(m.created_at))}${mine&&!del?tk(stat(m)):''}</span>`}
 function imgSize(p){const w=+p.w,h=+p.h;if(!w||!h)return[260,260];const k=Math.min(260/w,342/h);return[Math.max(96,Math.round(w*k)),Math.max(96,Math.round(h*k))]}
 function mh(m,i){const mine=m.sender_id===me(),k=mine?'out':'in',prev=ML[i-1];let h='';
  const newDay=!prev||dl(prev.created_at)!==dl(m.created_at);
