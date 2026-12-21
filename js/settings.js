@@ -27,12 +27,36 @@ function renderMe(){
 function privSheet(){sheet(`<h3 class="sht" data-pv>Privasi</h3>
  <div class="srow sh" data-a="tg:show_last_seen"><div class="tx"><div class="tt">Terakhir dilihat dan online</div></div><span class="tgl ${ME.show_last_seen?'on':''}"></span></div>
  <div class="srow sh" data-a="tg:send_read_receipts"><div class="tx"><div class="tt">Laporan dibaca</div><div class="st">Jika dimatikan, centang biru tidak terkirim</div></div><span class="tgl ${ME.send_read_receipts?'on':''}"></span></div>`)}
-function accSheet(){sheet(`<h3 class="sht">Akun</h3>
- <div class="srow sh" data-a="avup"><div class="tx"><div class="tt">Ganti foto profil</div></div></div>
- <div class="srow sh" data-a="ename"><div class="tx"><div class="tt">Nama</div><div class="st">${esc(ME.display_name||'')}</div></div></div>
- <div class="srow sh" data-a="eabout"><div class="tx"><div class="tt">Info</div><div class="st">${esc(ME.about||'Belum diisi')}</div></div></div>
- <div class="srow sh"><div class="tx"><div class="tt">Username</div><div class="st">@${esc(ME.username||'')}</div></div></div>
- <div class="srow sh" data-a="logout"><div class="tx"><div class="tt" style="color:#d3174d">Keluar</div></div></div>`)}
+const accRow=(i,t,a)=>`<div class="srow sh" data-a="${a||'soon'}"><div class="ic">${ic(i,24)}</div><div class="tx"><div class="tt">${t}</div></div></div>`;
+function accPage(){
+ $('#acc-page').innerHTML=`
+ <div class="hdr"><button class="ib" data-a="accclose" aria-label="Kembali">${ic('back',24)}</button><h1>Akun</h1><button class="ib" data-a="menu" aria-label="Menu lainnya">${ic('more',24)}</button></div>
+ <div class="list">
+  ${accRow('personplus','Tambah akun')}
+  <div class="hr"></div>
+  <div class="also">Login dan keamanan</div>
+  ${accRow('passkey','Passkey')}
+  ${accRow('dots3','Kata sandi')}
+  ${accRow('mail','Alamat email')}
+  ${accRow('lockcheck','Verifikasi dua langkah')}
+  ${accRow('shield','Notifikasi keamanan')}
+  <div class="hr"></div>
+  <div class="also">Akun Anda</div>
+  ${accRow('at','Nama pengguna')}
+  ${accRow('phoneswap','Ganti nomor telepon')}
+  ${accRow('sliders','Preferensi iklan untuk Akun Meta')}
+  <div class="hr"></div>
+  <div class="srow sh" data-a="logout"><div class="ic" style="color:#d3174d">${ic('logout',24)}</div><div class="tx"><div class="tt" style="color:#d3174d">Logout</div></div></div>
+ </div>`;
+ $('#acc-page').classList.add('on')
+}
+function accMenu(){
+ popMenu([
+  [`${ic('doc',20)}<span>Minta info akun</span>`,ACT.soon],
+  [`${ic('trash',20)}<span>Hapus permanen akun</span>`,ACT.soon]
+ ]);
+ const m=$('.menu');m.classList.add('acc');m.lastElementChild.style.color='#d3174d'
+}
 async function inviteFriend(){const d={title:'WhatsApp',text:'Ayo chat dengan saya di WhatsApp.',url:isFile?PUBLIC_URL:location.origin};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);toast('Tautan undangan disalin')}}catch(e){if(e&&e.name!=='AbortError')toast('Tidak dapat membagikan tautan')}}
 function settingsSearch(on){document.body.classList.toggle('ssrch',on);const i=$('#pbar-q');if(on){i.value='';i.focus()}else{i.blur();i.value='';filterSettings('')}}
 function filterSettings(q){q=q.trim().toLowerCase();let c=0;$$('#p-settings .srow[data-k]').forEach(r=>{const h=!q||r.dataset.k.includes(q);r.style.display=h?'':'none';if(h)c++});$$('#p-settings .hr,#p-settings .also,#p-settings .apps,#p-settings .pcover,#p-settings .psheet').forEach(x=>x.style.display=q?'none':'');$('#snone')&&($('#snone').style.display=q&&!c?'block':'none')}
@@ -46,6 +70,7 @@ Object.assign(ACT,{
  topsearch:()=>settingsSearch(true),ssearch:()=>settingsSearch(true),ssclose:()=>settingsSearch(false),
  ename:()=>input('Nama Anda',ME.display_name,v=>v&&patchMe({display_name:v})),
  eabout:()=>input('Info',ME.about,v=>v&&patchMe({about:v})),
- avup:()=>$('#f-av').click(),acc:()=>accSheet(),priv:()=>privSheet(),invite:()=>inviteFriend(),
+ avup:()=>$('#f-av').click(),acc:()=>accPage(),priv:()=>privSheet(),invite:()=>inviteFriend(),
+ accclose:()=>$('#acc-page').classList.remove('on'),menu:()=>{if($('.menu'))return closeMenu();accMenu()},
  labopen:()=>{location.href='lab.html'}
 });

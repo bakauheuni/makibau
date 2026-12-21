@@ -45,7 +45,19 @@ insta:'<rect class="s" x="4" y="4" width="16" height="16" rx="4.500"/><circle cl
 fb:'<circle class="s" cx="12" cy="12" r="9"/><path class="s" d="M13.500 20.500v-7.200h2.300M13.500 13.300H10.500M13.500 13.300V10.500c0-1.500.8-2.300 2.300-2.300h.7"/>',
 threads:'<path class="s" d="M17 9.500C16 6 11 5 8.500 7.500 6 10 6.500 16.500 10 18.500c3 1.500 6.500-.2 6.500-3 0-2.400-2.500-3.500-5-3.200-1.800.2-2.500 1.200-2.200 2.200.4 1.300 3.800 1.500 4.200-2.500" style="stroke-width:2"/>',
 metaai:'<g fill="currentColor"><circle cx="12" cy="5" r="2.300"/><circle cx="18.500" cy="9" r="2.300"/><circle cx="18" cy="16" r="2.300"/><circle cx="12" cy="19.500" r="2.300"/><circle cx="6" cy="16" r="2.300"/><circle cx="5.500" cy="9" r="2.300"/></g>',
-person:'<circle cx="12" cy="9" r="4"/><path d="M4 21a8 8 0 0116 0z"/>'
+person:'<circle cx="12" cy="9" r="4"/><path d="M4 21a8 8 0 0116 0z"/>',
+/* ikon layar Akun (gaya WhatsApp): orang+, passkey, titik sandi, surat, kunci-centang, @, telepon-ganti, slider, dokumen, tong sampah, logout */
+personplus:'<circle class="s" cx="9" cy="8" r="3.300"/><path class="s" d="M3 20a6.200 6.200 0 0112 0"/><path class="s" d="M18 8.500v6M15 11.500h6"/>',
+passkey:'<circle class="s" cx="8" cy="8" r="3.200"/><path class="s" d="M2.800 20a5.300 5.300 0 0110.400 0"/><circle class="s" cx="17.500" cy="15.500" r="2.300"/><path class="s" d="M19.300 13.800L22 11.100M19.800 14.300l1.400 1.400"/>',
+dots3:'<circle cx="5.500" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18.500" cy="12" r="2"/>',
+mail:'<rect class="s" x="3" y="5.500" width="18" height="13" rx="2"/><path class="s" d="M4 7l8 6 8-6"/>',
+lockcheck:'<rect class="s" x="5" y="10.500" width="13" height="9" rx="2"/><path class="s" d="M8 10.500V8a3.500 3.500 0 017 0v1.300"/><path class="s" d="M8.800 15.200l1.600 1.600 3.300-3.600"/>',
+at:'<text x="2.500" y="17.800" font-family="Helvetica,Arial,sans-serif" font-size="16.500" font-weight="600">@</text>',
+phoneswap:'<path class="s" d="M6.600 10.800a15 15 0 006.600 6.600l2.200-2.200a1 1 0 011-.250c1.1.37 2.3.57 3.6.57a1 1 0 011 1V19.500a1 1 0 01-1 1C10.6 20.500 3.500 13.4 3.500 4.500a1 1 0 011-1H8a1 1 0 011 1c0 1.250.2 2.450.570 3.570a1 1 0 01-.250 1l-2.200 2.200z"/><path class="s" d="M14.500 3h6v6M20.500 3l-6.500 6.500"/>',
+sliders:'<path class="s" d="M4 7h9M18 7h2M4 12h6M14 12h6M4 17h11M19 17h1"/><circle class="s" cx="15" cy="7" r="2"/><circle class="s" cx="10" cy="12" r="2"/><circle class="s" cx="17" cy="17" r="2"/>',
+doc:'<path class="s" d="M7 3h7l4 4v14H7z"/><path class="s" d="M14 3v4h4"/><path class="s" d="M9.500 12h6M9.500 15.500h6M9.500 9h3"/>',
+trash:'<path class="s" d="M5 7h14M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M7 7l1 13a2 2 0 002 2h4a2 2 0 002-2l1-13"/><path class="s" d="M10 11v6M14 11v6"/>',
+logout:'<path class="s" d="M13 4H6.500a2 2 0 00-2 2v12a2 2 0 002 2H13"/><path class="s" d="M10.500 12h10M17.500 8l3 4-3 4"/>'
 };
 function ic(n,sz=24,st){const raw=P[n];const stroke=raw.includes('class="s"');return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" ${stroke?'':'fill="currentColor"'} ${st?`style="${st}"`:''}>${raw}</svg>`}
 Object.assign(P,{

@@ -333,3 +333,13 @@ button{-webkit-appearance:none;appearance:none;touch-action:manipulation}
 #splash .splash-brand{position:absolute;left:0;right:0;bottom:8%;display:flex;flex-direction:column;align-items:center;gap:6px}
 #splash .splash-brand>span{font-size:13px;color:#8696a0}
 #splash .splash-meta{display:flex;align-items:center;gap:6px;font-size:21px;font-weight:700;color:#25D366}
+
+/* Halaman Akun (gaya WhatsApp Android, penuh layar) */
+.acc-page{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:100vh;height:100dvh;background:#fff;z-index:65;display:none;flex-direction:column;overflow:hidden}
+.acc-page.on{display:flex}
+.acc-page .hdr{flex:none;border-bottom:1px solid var(--line)}
+.acc-page .hdr h1{font-size:20px;font-weight:500}
+.acc-page .list{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom)}
+.menu.acc{padding:8px 0;min-width:222px}
+.menu.acc button{display:flex;align-items:center;gap:13px;height:auto;padding:11px 18px;font-size:15px;color:#111b21}
+.menu.acc svg{flex:none}
